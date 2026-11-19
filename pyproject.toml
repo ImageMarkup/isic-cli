@@ -23,8 +23,7 @@ classifiers = [
 dependencies = [
   "click>=8.3.0",
   "django-s3-file-field-client>=1.0.0",
-  # We expect girder-cli-oauth-client to drop oob support in the future
-  "girder-cli-oauth-client<1.0.0",
+  "resonant-cli-oauth-client",
   "humanize",
   "isic-metadata>=5.0.0",
   "more-itertools",
@@ -64,6 +63,10 @@ test = [
 package = [
   "pyinstaller",
 ]
+
+# resonant-cli-oauth-client 1.x (the device code flow) hasn't been published to PyPI yet
+[tool.uv.sources]
+resonant-cli-oauth-client = { git = "https://github.com/kitware-resonant/resonant-cli-oauth-client", rev = "787342f22d471ccd695d70bbaae55cb0ac0fd057" }
 
 [tool.hatch.build]
 only-include = [

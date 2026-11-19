@@ -9,7 +9,6 @@ import sys
 import traceback
 from typing import TYPE_CHECKING
 
-from authlib.integrations.base_client.errors import OAuthError
 import click
 from click import Abort, ClickException, UsageError
 from click.exceptions import Exit
@@ -150,14 +149,12 @@ def cli(ctx, verbose: bool, guest: bool, sandbox: bool, dev: bool, no_version_ch
     oauth = get_oauth_client(f"{DOMAINS[env]}/oauth")
 
     if not guest:
-        try:
-            oauth.maybe_restore_login()
-        except OAuthError as e:
-            # This is really rare, but in the event of a refresh token being revoked
-            # (this happens in dev all the time) the restoration will fail with an
-            # invalid_grant error.
-            logger.debug(e)
-            oauth.logout()
+        had_saved_login = oauth._token_path.exists()  # noqa: SLF001
+        # This silently logs out if the saved login can't be restored. This is really rare,
+        # but in the event of a refresh token being revoked (this happens in dev all the time)
+        # the refresh will fail.
+        oauth.maybe_restore_login()
+        if had_saved_login and not oauth.auth_headers:
             click.secho(
                 "Something went wrong with restoring a login, you may need to log back in.",
                 fg="yellow",

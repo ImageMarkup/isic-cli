@@ -4,8 +4,6 @@ from pathlib import Path
 import re
 import sys
 
-from authlib.integrations.base_client.errors import OAuthError
-from girder_cli_oauth_client import GirderCliOAuthClient
 import pytest
 from pytest_lazy_fixtures import lf
 
@@ -85,10 +83,16 @@ def test_metadata_download_stdout(cli_runner):
 
 
 @pytest.mark.usefixtures("_mock_image_metadata")
-def test_metadata_download_stdout_failed_login_restore(cli_run, mocker):
+def test_metadata_download_stdout_failed_login_restore(cli_run, mocker, tmp_path):
+    from isic_cli.oauth import IsicOAuthClient
+
+    # a saved login exists, but restoring it (e.g. refreshing a revoked token) fails
+    token_path = tmp_path / "token.json"
+    token_path.write_text("{}")
     mocker.patch.object(
-        GirderCliOAuthClient, "maybe_restore_login", side_effect=OAuthError(error="invalid_grant")
+        IsicOAuthClient, "_token_path", new_callable=mocker.PropertyMock, return_value=token_path
     )
+    mocker.patch.object(IsicOAuthClient, "maybe_restore_login", return_value=None)
 
     result = cli_run(["metadata", "download"])
 
