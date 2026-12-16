@@ -41,7 +41,7 @@ def _isolated_filesystem(runner):
 
 @pytest.fixture()
 def _mock_user(mocker):
-    from girder_cli_oauth_client import GirderCliOAuthClient
+    from isic_cli.oauth import IsicOAuthClient
 
     def maybe_restore_login(self):
         return {"Authorization": "fake-credentials"}
@@ -50,7 +50,7 @@ def _mock_user(mocker):
     def auth_headers(self):
         return {"Authorization": "fake-credentials"}
 
-    mocker.patch.object(GirderCliOAuthClient, "maybe_restore_login", maybe_restore_login)
-    mocker.patch.object(GirderCliOAuthClient, "auth_headers", auth_headers)
+    mocker.patch.object(IsicOAuthClient, "maybe_restore_login", maybe_restore_login)
+    mocker.patch.object(IsicOAuthClient, "auth_headers", auth_headers)
 
     mocker.patch("isic_cli.cli.get_users_me", return_value={"email": "fakeuser@email.test"})
